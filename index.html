@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RodinK Keyword Confirmation</title>
+<style>
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --surface-2:#f1f3ee; --line:#e1e5dc; --line-2:#cfd5c7;
+  --text:#1d2420; --muted:#5f6b63; --faint:#8a948d;
+  --accent:#2f6b4f; --accent-soft:#e3efe8; --accent-text:#ffffff;
+  --ok:#2f7d4f; --ok-soft:#e2f2e8; --warn:#a56a12; --warn-soft:#fbf0dc; --bad:#b23b3b; --bad-soft:#f8e3e3;
+  --shadow:0 1px 2px rgba(20,30,25,.05),0 2px 8px rgba(20,30,25,.04);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121614; --surface:#1a201d; --surface-2:#212824; --line:#2c3530; --line-2:#3a453f;
+    --text:#e7ece8; --muted:#a3ada6; --faint:#77827b;
+    --accent:#6fbf94; --accent-soft:#1f3329; --accent-text:#0e1611;
+    --ok:#6fcf97; --ok-soft:#1d3226; --warn:#e7b15a; --warn-soft:#3a2d17; --bad:#ef8a8a; --bad-soft:#3d2121;
+    --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121614; --surface:#1a201d; --surface-2:#212824; --line:#2c3530; --line-2:#3a453f;
+  --text:#e7ece8; --muted:#a3ada6; --faint:#77827b;
+  --accent:#6fbf94; --accent-soft:#1f3329; --accent-text:#0e1611;
+  --ok:#6fcf97; --ok-soft:#1d3226; --warn:#e7b15a; --warn-soft:#3a2d17; --bad:#ef8a8a; --bad-soft:#3d2121;
+  --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+/* Header */
+.top{padding:32px 0 8px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:30px;line-height:1.2;margin:6px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0;max-width:70ch}
+.meta-line{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--muted)}
+.meta-line b{color:var(--text);font-weight:600}
+
+.how{margin:20px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.how h2{font-size:15px;margin:0 0 8px}
+.how ol{margin:0;padding-left:20px;color:var(--muted)}
+.how li{margin:3px 0}
+.how li b{color:var(--text)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+.reviewer{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.reviewer label{font-size:12px;color:var(--muted);font-weight:600;display:block;margin-bottom:4px}
+.reviewer input{width:100%;padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface)}
+
+/* Progress */
+.progress{margin:18px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat .n{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+
+/* Sticky toolbar */
+.toolbar{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0 10px;margin-top:18px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border:1px solid var(--line-2);background:var(--surface);padding:7px 12px;border-radius:99px;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted)}
+.tab .c{font-weight:500;color:var(--faint);margin-left:4px;font-variant-numeric:tabular-nums}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.tab[aria-selected="true"] .c{color:inherit;opacity:.8}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.search{flex:1 1 240px;min-width:0;padding:8px 12px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface)}
+select.filter{padding:8px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface)}
+.btn{border:1px solid var(--line-2);background:var(--surface);padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.btn.ghost{background:transparent}
+.result-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* Sections */
+main{padding:14px 0 80px}
+.section-intro{color:var(--muted);font-size:14px;margin:4px 0 14px;max-width:75ch}
+.grp{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0 0 10px;box-shadow:var(--shadow)}
+.grp>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.grp[open]>summary::before{transform:rotate(45deg)}
+.grp-name{font-weight:700;font-size:16px}
+.grp-meta{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.grp-actions{margin-left:auto}
+.grp-body{padding:0 12px 12px;display:grid;gap:10px}
+.mini{font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-weight:600;color:var(--ok)}
+.mini:hover{border-color:var(--ok)}
+
+.cards{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+.grp .card{box-shadow:none;background:var(--surface);border-color:var(--line)}
+.card-h{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.card-h h3{font-size:16px;margin:0;line-height:1.35}
+.type{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.url{font-size:12.5px;color:var(--muted);text-decoration:none;word-break:break-all}
+.url:hover{color:var(--accent);text-decoration:underline}
+.badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.tag.main{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.status{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+.status.pending{background:var(--surface-2);color:var(--muted)}
+.status.done{background:var(--ok-soft);color:var(--ok)}
+.status.changes{background:var(--warn-soft);color:var(--warn)}
+
+.rows{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) 74px 58px auto;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row.head{background:var(--surface-2);font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:6px;padding-bottom:6px}
+.role{font-size:12px;font-weight:600;color:var(--muted)}
+.role.primary{color:var(--accent)}
+.kw{font-weight:600;word-break:break-word}
+.kw.name{font-weight:500}
+.num{font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+.kd{display:inline-block;min-width:34px;text-align:center;font-size:12.5px;font-weight:700;padding:1px 6px;border-radius:6px}
+.kd.e{background:var(--ok-soft);color:var(--ok)}
+.kd.m{background:var(--warn-soft);color:var(--warn)}
+.kd.h{background:var(--bad-soft);color:var(--bad)}
+.dec{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;justify-self:end}
+.dec button{border:0;background:var(--surface);padding:5px 9px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);border-left:1px solid var(--line-2)}
+.dec button:first-child{border-left:0}
+.dec button:hover{background:var(--surface-2)}
+.dec button[data-v="ok"][aria-pressed="true"]{background:var(--ok);color:#fff}
+.dec button[data-v="change"][aria-pressed="true"]{background:var(--warn);color:#fff}
+.dec button[data-v="remove"][aria-pressed="true"]{background:var(--bad);color:#fff}
+.sugg-wrap{grid-column:2 / -1}
+.sugg{width:100%;padding:7px 10px;border:1px solid var(--warn);border-radius:8px;background:var(--warn-soft);font-size:14px}
+.row.removed .kw{text-decoration:line-through;color:var(--faint)}
+.card-f{display:flex;gap:10px;align-items:flex-start;margin-top:10px;flex-wrap:wrap}
+.note{flex:1 1 260px;min-height:36px;padding:7px 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);resize:vertical;font-size:14px}
+
+/* Ownership table */
+.own .row{grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto}
+.own ul{margin:0;padding-left:16px;font-size:13px;color:var(--muted);word-break:break-all}
+.own li.pref{color:var(--text);font-weight:600}
+.own .ev{font-size:13px;color:var(--muted);margin-top:2px}
+.pill-pref{font-size:10.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:99px;margin-left:4px;text-transform:uppercase;letter-spacing:.04em}
+
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.hidden{display:none!important}
+footer{color:var(--faint);font-size:12.5px;padding:24px 0 40px;border-top:1px solid var(--line)}
+
+@media (max-width:760px){
+  h1{font-size:24px}
+  .progress{grid-template-columns:repeat(2,1fr)}
+  .reviewer{grid-template-columns:1fr}
+  .row{grid-template-columns:minmax(0,1fr) auto auto;row-gap:6px}
+  .row.head{display:none}
+  .row .role{grid-column:1 / -1}
+  .row .kw{grid-column:1 / -1}
+  .row .num.vol::before{content:"Vol ";color:var(--faint);font-size:12px}
+  .row .num{text-align:left}
+  .sugg-wrap{grid-column:1 / -1}
+  .own .row{grid-template-columns:1fr}
+}
+@media print{
+  .toolbar,.how .reviewer,.grp-actions,.card-f .mini,#resetBtn{display:none!important}
+  .grp{break-inside:avoid-page}
+  .card{break-inside:avoid}
+  body{background:#fff}
+}
+.card .ev{font-size:13px;color:var(--muted);margin-top:4px}
+span.url{cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">SEO keyword plan · client confirmation</div>
+    <h1 id="hTitle"></h1>
+    <p class="sub" id="hSub"></p>
+    <div class="meta-line" id="hMeta"></div>
+
+    <section class="how">
+      <h2>How to review</h2>
+      <ol>
+        <li>Use the tabs below to go through <span id="howTabs"></span>.</li>
+        <li>For every item choose <b>✓ Approve</b>, <b>✎ Change</b> (type what you prefer) or <b>✕ Remove</b>.</li>
+        <li>Check that each <b>page name, product name and description</b> is correct, too.</li>
+        <li>Use <b>Approve all</b> on a card or group to save time, then adjust the exceptions.</li>
+        <li>When finished, click <b>Download my responses</b> and send that file back to us.</li>
+      </ol>
+      <div class="legend">
+        <span><b>Primary</b> = the main keyword for that page</span>
+        <span><b>Supporting</b> = related keywords used in the content</span>
+        <span><b>Volume</b> = estimated monthly searches</span>
+        <span><b>KD</b> = keyword difficulty, 0–100: <span class="kd e">&lt;30</span> easy · <span class="kd m">30–49</span> medium · <span class="kd h">50+</span> hard</span>
+        <span id="metricNote"></span>
+      </div>
+      <div class="reviewer">
+        <div><label for="revName">Reviewed by</label><input id="revName" placeholder="Your name"></div>
+        <div><label for="revDate">Review date</label><input id="revDate" type="date"></div>
+      </div>
+    </section>
+
+    <div class="progress">
+      <div class="stat"><div class="n" id="stPages">0</div><div class="l">Pages &amp; items to review</div></div>
+      <div class="stat"><div class="n" id="stKw">0</div><div class="l">Keywords to confirm</div></div>
+      <div class="stat"><div class="n" id="stChg">0</div><div class="l">Changes / removals requested</div></div>
+      <div class="stat"><div class="n" id="stPct">0%</div><div class="l">Reviewed</div><div class="bar"><i id="stBar"></i></div></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="controls">
+      <input class="search" id="q" type="search" placeholder="Search a page, product, service or keyword…" aria-label="Search">
+      <select class="filter" id="statusFilter" aria-label="Filter by status">
+        <option value="all">All items</option>
+        <option value="pending">Not yet reviewed</option>
+        <option value="done">Fully approved</option>
+        <option value="changes">Has changes</option>
+      </select>
+      <button class="btn primary" id="exportBtn" type="button">Download my responses</button>
+      <button class="btn ghost" id="resetBtn" type="button">Reset</button>
+    </div>
+    <p class="result-note" id="resultNote"></p>
+  </div>
+
+  <main id="main">
+    <div class="empty hidden" id="empty">No items match your search or filter.</div>
+  </main>
+
+  <footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="data">{"cfg":{"brand":"RodinK Printing","site":"rodinkprinting.com","market":"Los Angeles (local) + USA (shipped products)","date":"28 Nov 2026","key":"rodink-keyword-review-v1","file":"RodinK-keyword-confirmation","sub":"Every page, product, proposed new page, Google Business Profile service and blog idea for rodinkprinting.com, with the keywords we plan to target. Please confirm each one, suggest changes, or remove anything that does not fit your business.","metricNote":"search volume and KD figures are preliminary; we will validate them with Google data before work starts."},"tabs":[{"k":"pages","label":"Website pages","intro":"Your existing pages: homepage, services, shop, FAQs and company pages. Confirm the keywords each page should rank for."},{"k":"products","label":"Products","grouped":true,"openGroups":true,"intro":"Your sticker and DTF gang sheet product pages. Each has one primary keyword and supporting keywords."},{"k":"new","label":"New pages","intro":"Pages we propose to create. Approve the ones you want, rename them, or choose “Don’t create”. We will only build pages for services you actually offer."},{"k":"gbp","label":"Google Business Profile","grouped":true,"openGroups":true,"intro":"Services and keywords for your Google Business Profile (Google Maps listing). Please check each service and its description are accurate."},{"k":"blog","label":"Blog topics","grouped":true,"intro":"Article ideas that support your main pages. Approve the topics you are happy for us to write about."}],"groupOrder":{"products":["Sticker products","DTF gang sheets"],"gbp":["Services","Keywords"],"blog":["Screen Print","Apparel & Finishing","Stickers","DTF","Portfolio / Local","Ordering / Trust"]},"pages":[{"sec":"pages","name":"Homepage","url":"https://rodinkprinting.com/","typeLabel":"Existing page · High priority","info":"Target area: Los Angeles primary; brand-wide","kws":[{"k":"custom printing Los Angeles","vol":50,"kd":20},{"k":"screen printing and stickers Los Angeles","vol":30,"kd":10},{"k":"Los Angeles printing company","vol":90,"kd":22}],"id":"r0"},{"sec":"pages","name":"Screen Print","url":"https://rodinkprinting.com/screen-print/","typeLabel":"Existing page · High priority","info":"Target area: Los Angeles local priority; shipped quotes","kws":[{"k":"screen printing Los Angeles","vol":390,"kd":12},{"k":"custom screen printing Los Angeles","vol":70,"kd":20},{"k":"bulk screen printing Los Angeles","vol":30,"kd":8},{"k":"screen printing shirts los angeles","vol":20,"kd":5}],"id":"r1"},{"sec":"pages","name":"Stickers","url":"https://rodinkprinting.com/stickers/","typeLabel":"Existing page · High priority","info":"Target area: USA online; Los Angeles supporting local","kws":[{"k":"custom stickers online","vol":3600,"kd":24},{"k":"custom stickers Los Angeles","vol":320,"kd":17},{"k":"custom sticker printing USA","vol":30,"kd":5},{"k":"custom vinyl stickers","vol":9900,"kd":32}],"id":"r2"},{"sec":"pages","name":"DTF Transfers","url":"https://rodinkprinting.com/dtf-transfers/","typeLabel":"Existing page · High priority","info":"Target area: USA shipped orders; Los Angeles local pickup subject to policy","kws":[{"k":"DTF gang sheets","vol":2400,"kd":21},{"k":"dtf transfers los angeles","vol":50,"kd":7},{"k":"custom DTF gang sheets","vol":260,"kd":18},{"k":"dtf gang sheet printing","vol":260,"kd":17}],"id":"r3"},{"sec":"pages","name":"Services / Techniques","url":"https://rodinkprinting.com/services/","typeLabel":"Existing page · High priority","info":"Target area: Los Angeles with quote-based shipping","kws":[{"k":"custom apparel printing services Los Angeles","vol":null,"kd":null},{"k":"printing services los angeles","vol":320,"kd":21},{"k":"puff screen printing Los Angeles","vol":60,"kd":20},{"k":"jumbo screen printing","vol":90,"kd":0}],"id":"r4"},{"sec":"pages","name":"Shop","url":"https://rodinkprinting.com/shop/","typeLabel":"Existing page · High priority","info":"Target area: USA online purchase journey","kws":[{"k":"custom stickers and DTF gang sheets","vol":20,"kd":5},{"k":"buy custom stickers online","vol":140,"kd":25},{"k":"dtf gang sheet custom orders","vol":20,"kd":10},{"k":"RodinK sticker shop","vol":null,"kd":null}],"id":"r5"},{"sec":"products","name":"Sticker Library Category","url":"https://rodinkprinting.com/product-category/sticker-library/","typeLabel":"Existing page · Medium priority","info":"Target area: USA online","kws":[{"k":"custom sticker types","vol":170,"kd":28},{"k":"vinyl sticker shapes and finishes","vol":10,"kd":2},{"k":"custom stickers printing online","vol":20,"kd":5}],"group":"Sticker products","id":"r6"},{"sec":"products","name":"DTF Gang Sheet Builder","url":"https://rodinkprinting.com/product/gangsheet/","typeLabel":"Existing page · High priority","info":"Target area: USA shipped; LA pickup ask first","kws":[{"k":"DTF gang sheet builder","vol":720,"kd":12},{"k":"Create Custom Gang Sheet","vol":590,"kd":16},{"k":"dtf gang sheet builder online","vol":10,"kd":5},{"k":"custom DTF gang sheet builder","vol":10,"kd":3},{"k":"build your own dtf gang sheet","vol":140,"kd":10}],"group":"DTF gang sheets","id":"r7"},{"sec":"products","name":"Pre-Made Gang Sheet","url":"https://rodinkprinting.com/product/pregangsheet/","typeLabel":"Existing page · High priority","info":"Target area: USA shipped; LA pickup ask first","kws":[{"k":"pre made dtf gang sheets","vol":110,"kd":0},{"k":"print my DTF gang sheet","vol":20,"kd":5},{"k":"pre made DTF gang sheet printing","vol":10,"kd":9},{"k":"upload DTF gang sheet online","vol":10,"kd":2}],"group":"DTF gang sheets","id":"r8"},{"sec":"products","name":"Die Cut Stickers","url":"https://rodinkprinting.com/product/diecutstickers/","typeLabel":"Product page · High priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom die cut stickers","vol":5400,"kd":30},{"k":"die cut stickers los angeles","vol":140,"kd":4},{"k":"custom die cut stickers online","vol":20,"kd":5},{"k":"logo die cut stickers","vol":90,"kd":20}],"group":"Sticker products","id":"r9"},{"sec":"products","name":"Holographic Stickers","url":"https://rodinkprinting.com/product/holographicstickers/","typeLabel":"Product page · High priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom holographic stickers","vol":1000,"kd":25},{"k":"holographic vinyl stickers","vol":110,"kd":19},{"k":"rainbow stickers custom","vol":30,"kd":10}],"group":"Sticker products","id":"r10"},{"sec":"products","name":"Glitter Stickers","url":"https://rodinkprinting.com/product/circlestickers/","typeLabel":"Product page · Medium priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom glitter stickers","vol":590,"kd":6},{"k":"holographic glitter stickers","vol":70,"kd":4},{"k":"glitter vinyl stickers","vol":20,"kd":5},{"k":"custom glitter vinyl stickers","vol":20,"kd":9}],"group":"Sticker products","id":"r11"},{"sec":"products","name":"Clear Stickers","url":"https://rodinkprinting.com/product/clearstickers/","typeLabel":"Product page · High priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom clear stickers","vol":1300,"kd":22},{"k":"transparent vinyl stickers","vol":480,"kd":10},{"k":"clear logo stickers","vol":170,"kd":12}],"group":"Sticker products","id":"r12"},{"sec":"products","name":"Heavy Duty Stickers","url":"https://rodinkprinting.com/product/heavydutystickers/","typeLabel":"Product page · Medium priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"Heavy Duty Stickers","vol":320,"kd":6},{"k":"heavy duty custom stickers","vol":110,"kd":16},{"k":"industrial strength stickers","vol":90,"kd":4},{"k":"high tack outdoor stickers","vol":20,"kd":4}],"group":"Sticker products","id":"r13"},{"sec":"products","name":"Bumper Stickers","url":"https://rodinkprinting.com/product/bumperstickers/","typeLabel":"Product page · Medium priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom bumper stickers","vol":5400,"kd":28},{"k":"outdoor bumper stickers","vol":30,"kd":9},{"k":"weatherproof bumper stickers","vol":20,"kd":9},{"k":"printed bumper stickers","vol":20,"kd":7}],"group":"Sticker products","id":"r14"},{"sec":"products","name":"QR Code Stickers","url":"https://rodinkprinting.com/product/qrcodestickers/","typeLabel":"Product page · High priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom QR code stickers","vol":390,"kd":10},{"k":"QR code vinyl stickers","vol":30,"kd":5},{"k":"branded QR stickers","vol":10,"kd":6}],"group":"Sticker products","id":"r15"},{"sec":"products","name":"Static Clings","url":"https://rodinkprinting.com/product/staticclings/","typeLabel":"Product page · Medium priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom static cling stickers","vol":260,"kd":12},{"k":"static cling window decals","vol":210,"kd":24},{"k":"non adhesive window stickers","vol":20,"kd":5}],"group":"Sticker products","id":"r16"},{"sec":"products","name":"Circle Stickers","url":"https://rodinkprinting.com/product/circlestickers-2/","typeLabel":"Product page · Medium priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom circle stickers","vol":880,"kd":28},{"k":"round logo stickers","vol":90,"kd":15},{"k":"custom circle stickers - quantity 50","vol":390,"kd":5}],"group":"Sticker products","id":"r17"},{"sec":"products","name":"Square Stickers","url":"https://rodinkprinting.com/product/squarestickers/","typeLabel":"Product page · Medium priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom square stickers","vol":390,"kd":5},{"k":"square logo stickers","vol":20,"kd":5},{"k":"custom square vinyl labels","vol":10,"kd":2}],"group":"Sticker products","id":"r18"},{"sec":"products","name":"Rectangle Stickers","url":"https://rodinkprinting.com/product/rectangularsticker/","typeLabel":"Product page · Medium priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"custom rectangular stickers","vol":90,"kd":12},{"k":"rectangle vinyl stickers","vol":20,"kd":12},{"k":"rectangle logo stickers","vol":10,"kd":5}],"group":"Sticker products","id":"r19"},{"sec":"products","name":"Round Corner Stickers","url":"https://rodinkprinting.com/product/roundcornerstickers/","typeLabel":"Product page · Medium priority","info":"Target area: USA shipped / LA-produced","kws":[{"k":"round corner stickers","vol":70,"kd":0},{"k":"custom rounded corner stickers","vol":40,"kd":0},{"k":"rounded rectangle logo stickers","vol":20,"kd":5}],"group":"Sticker products","id":"r20"},{"sec":"pages","name":"FAQ Stickers","url":"https://rodinkprinting.com/faq-stickers/","typeLabel":"Existing page · Medium priority","info":"Target area: USA + Los Angeles buyers","kws":[{"k":"custom sticker printing FAQ","vol":20,"kd":5},{"k":"custom sticker minimum order","vol":20,"kd":4},{"k":"sticker artwork requirements","vol":10,"kd":5}],"id":"r21"},{"sec":"pages","name":"FAQ DTF","url":"https://rodinkprinting.com/faq-dtf/","typeLabel":"Existing page · Medium priority","info":"Target area: USA + Los Angeles buyers","kws":[{"k":"DTF gang sheet FAQ","vol":20,"kd":5},{"k":"DTF transfer application instructions","vol":20,"kd":4},{"k":"DTF gang sheet pricing","vol":10,"kd":5},{"k":"DTF transfer heat press temperature","vol":10,"kd":6}],"id":"r22"},{"sec":"pages","name":"Getting Started","url":"https://rodinkprinting.com/getting-started/","typeLabel":"Existing page · High priority","info":"Target area: Los Angeles & shipped quote buyers","kws":[{"k":"screen printing order requirements","vol":50,"kd":12},{"k":"screen printing minimum quantity","vol":20,"kd":6},{"k":"contract screen printing requirements","vol":30,"kd":4}],"id":"r23"},{"sec":"pages","name":"Get a Quote","url":"https://rodinkprinting.com/get-a-quote/","typeLabel":"Existing page · High priority","info":"Target area: Los Angeles + USA shipped quotes","kws":[{"k":"screen printing quote Los Angeles","vol":null,"kd":null},{"k":"custom shirt printing quote","vol":null,"kd":null},{"k":"bulk screen printing estimate","vol":null,"kd":null},{"k":"custom printing quote RodinK","vol":null,"kd":null}],"id":"r24"},{"sec":"pages","name":"Portfolio","url":"https://rodinkprinting.com/portfolio/","typeLabel":"Existing page · High priority","info":"Target area: Los Angeles production proof / shipped work","kws":[{"k":"Los Angeles screen printing portfolio","vol":null,"kd":null},{"k":"screen printing examples","vol":null,"kd":null},{"k":"custom apparel printing projects","vol":null,"kd":null},{"k":"DTF transfer printing examples","vol":null,"kd":null}],"id":"r25"},{"sec":"pages","name":"Contact","url":"https://rodinkprinting.com/contact/","typeLabel":"Existing page · High priority","info":"Target area: Pacoima / Los Angeles","kws":[{"k":"RodinK Printing Pacoima","vol":null,"kd":null},{"k":"RodinK contact Los Angeles","vol":null,"kd":null},{"k":"printing shop Pacoima","vol":null,"kd":null},{"k":"9901 San Fernando Rd printing","vol":null,"kd":null}],"id":"r26"},{"sec":"pages","name":"About","url":"https://rodinkprinting.com/about/","typeLabel":"Existing page · Medium priority","info":"Target area: Pacoima / Los Angeles + USA orders","kws":[{"k":"RodinK Printing Los Angeles","vol":null,"kd":null},{"k":"RodinK printing company","vol":null,"kd":null},{"k":"Los Angeles screen printing facility","vol":null,"kd":null},{"k":"screen printing since 2016","vol":null,"kd":null}],"id":"r27"},{"sec":"pages","name":"Sticker Deals","url":"https://rodinkprinting.com/deals/","typeLabel":"Existing page · Low priority","info":"Target area: USA e-commerce","kws":[{"k":"custom sticker deals","vol":null,"kd":null},{"k":"holographic sticker deals","vol":null,"kd":null},{"k":"bumper sticker deals","vol":null,"kd":null},{"k":"static cling deals","vol":null,"kd":null}],"id":"r28"},{"sec":"pages","name":"Merch","url":"https://rodinkprinting.com/merch/","typeLabel":"On hold · Low priority","info":"Target area: Brand merchandise; incomplete page","kws":[{"k":"RodinK merchandise","vol":null,"kd":null},{"k":"RodinK shirts","vol":null,"kd":null},{"k":"RodinK enamel pins","vol":null,"kd":null}],"id":"r29"},{"sec":"new","name":"Contract Screen Printing for Customer-Supplied Garments","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/contract-screen-printing-los-angeles/","noLink":true,"typeLabel":"New page · High priority","info":"Target area: Los Angeles first; shipped completed orders","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/contract-screen-printing-los-angeles/"}],"kws":[{"k":"contract screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r30"},{"sec":"new","name":"Streetwear Screen Printing Los Angeles","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/streetwear-screen-printing-los-angeles/","noLink":true,"typeLabel":"New page · High priority","info":"Target area: Los Angeles local + shipped brand orders","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/streetwear-screen-printing-los-angeles/"}],"kws":[{"k":"streetwear screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r31"},{"sec":"new","name":"Custom T-Shirt Printing Los Angeles","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/custom-t-shirt-printing-los-angeles/","noLink":true,"typeLabel":"New page · Medium priority","info":"Target area: Los Angeles; finished garment enquiries","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/custom-t-shirt-printing-los-angeles/"}],"kws":[{"k":"custom t shirt printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r32"},{"sec":"new","name":"Custom Sticker Printing Los Angeles","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/custom-sticker-printing-los-angeles/","noLink":true,"typeLabel":"New page · Medium priority","info":"Target area: Los Angeles local pickup; existing /stickers/ national","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/custom-sticker-printing-los-angeles/"}],"kws":[{"k":"custom sticker printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r33"},{"sec":"new","name":"Puff Screen Printing Los Angeles","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/puff-screen-printing-los-angeles/","noLink":true,"typeLabel":"New page · Medium priority","info":"Target area: Los Angeles; specialty technique","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/puff-screen-printing-los-angeles/"}],"kws":[{"k":"puff screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r34"},{"sec":"new","name":"Garment Relabeling & Tagging Los Angeles","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/garment-relabeling-los-angeles/","noLink":true,"typeLabel":"New page · Medium priority","info":"Target area: Los Angeles; B2B finishing","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/garment-relabeling-los-angeles/"}],"kws":[{"k":"garment relabeling Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r35"},{"sec":"new","name":"Bulk Custom Stickers / Wholesale Quotes","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/bulk-custom-stickers/","noLink":true,"typeLabel":"New page · Medium priority","info":"Target area: USA shipped commercial orders","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/bulk-custom-stickers/"}],"kws":[{"k":"bulk custom stickers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r36"},{"sec":"new","name":"Screen Printing in San Fernando Valley","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/screen-printing-san-fernando-valley/","noLink":true,"typeLabel":"New page · Low priority","info":"Target area: San Fernando Valley catchment; Pacoima shop","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/screen-printing-san-fernando-valley/"}],"kws":[{"k":"screen printing San Fernando Valley","vol":null,"kd":null,"role":"Target keyword"}],"id":"r37"},{"sec":"new","name":"DTF Gang Sheets Los Angeles Pickup","nameLabel":"Proposed new page","removable":true,"removeLabel":"Don't create","renameLabel":"Rename","url":"https://rodinkprinting.com/dtf-gang-sheets-los-angeles/","noLink":true,"typeLabel":"New page · Low priority","info":"Target area: Los Angeles in-person transfer buyers","fields":[{"label":"Proposed URL","text":"rodinkprinting.com/dtf-gang-sheets-los-angeles/"}],"kws":[{"k":"DTF gang sheets Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r38"},{"sec":"gbp","group":"Services","name":"Screen Printing","nameLabel":"Service name","url":"https://rodinkprinting.com/screen-print/","urlNote":"links to this page","typeLabel":"Google Business Profile service · High priority","fields":[{"label":"Service description","text":"Custom screen printing for apparel, streetwear, gyms, teams and company garments. Quantities, artwork and production schedule confirmed before print."}],"kws":[{"k":"screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r39"},{"sec":"gbp","group":"Services","name":"Contract Screen Printing","nameLabel":"Service name","url":"https://rodinkprinting.com/getting-started/","urlNote":"links to this page","typeLabel":"Google Business Profile service · High priority","fields":[{"label":"Service description","text":"Print customer-supplied garments with artwork approval, organized garment delivery and press production. Confirm the 72-piece contract minimum at quote."}],"kws":[{"k":"contract screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r40"},{"sec":"gbp","group":"Services","name":"Custom Apparel Printing","nameLabel":"Service name","url":"https://rodinkprinting.com/merch/","urlNote":"links to this page","typeLabel":"Google Business Profile service · Medium priority","fields":[{"label":"Service description","text":"Custom printed T-shirts, hoodies and other garments by quotation; match screen printing or suitable transfer process to the job."}],"kws":[{"k":"custom apparel printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r41"},{"sec":"gbp","group":"Services","name":"Puff Screen Printing","nameLabel":"Service name","url":"https://rodinkprinting.com/services/","urlNote":"links to this page","typeLabel":"Google Business Profile service · Medium priority","fields":[{"label":"Service description","text":"Raised puff ink effect offered through RodinK's screen-print service; select from approved artwork, garments and quote conditions."}],"kws":[{"k":"puff screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r42"},{"sec":"gbp","group":"Services","name":"Jumbo Screen Printing","nameLabel":"Service name","url":"https://rodinkprinting.com/screen-print/","urlNote":"links to this page","typeLabel":"Google Business Profile service · Medium priority","fields":[{"label":"Service description","text":"Oversized screen-print placement for apparel. RodinK lists a 36-piece jumbo-print minimum."}],"kws":[{"k":"jumbo screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r43"},{"sec":"gbp","group":"Services","name":"High-Density Screen Printing","nameLabel":"Service name","url":"https://rodinkprinting.com/services/","urlNote":"links to this page","typeLabel":"Google Business Profile service · Medium priority","fields":[{"label":"Service description","text":"High-density specialty screen print finish for apparel brands and graphic designs. Request feasibility and pricing from the shop."}],"kws":[{"k":"high density screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r44"},{"sec":"gbp","group":"Services","name":"Garment Relabeling","nameLabel":"Service name","url":"https://rodinkprinting.com/services/","urlNote":"links to this page","typeLabel":"Google Business Profile service · Medium priority","fields":[{"label":"Service description","text":"Replace or add garment brand labels alongside qualifying apparel printing orders. Project requirements are confirmed by quote."}],"kws":[{"k":"garment relabeling Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r45"},{"sec":"gbp","group":"Services","name":"Poly Bagging / Fold and Bag","nameLabel":"Service name","url":"https://rodinkprinting.com/services/","urlNote":"links to this page","typeLabel":"Google Business Profile service · Medium priority","fields":[{"label":"Service description","text":"Individual apparel bagging to prepare printed garments for retail; fold-and-bag minimum is 72 pieces."}],"kws":[{"k":"poly bagging apparel Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r46"},{"sec":"gbp","group":"Services","name":"Custom Vinyl Stickers","nameLabel":"Service name","url":"https://rodinkprinting.com/stickers/","urlNote":"links to this page","typeLabel":"Google Business Profile service · High priority","fields":[{"label":"Service description","text":"Custom sticker prints in die-cut, round, square, clear and specialty vinyl finishes. Starting minimum of 50 pieces."}],"kws":[{"k":"custom stickers Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r47"},{"sec":"gbp","group":"Services","name":"DTF Gang Sheet Printing","nameLabel":"Service name","url":"https://rodinkprinting.com/dtf-transfers/","urlNote":"links to this page","typeLabel":"Google Business Profile service · High priority","fields":[{"label":"Service description","text":"Ready-to-press full-colour DTF transfer gang sheets on 16-inch film; build online or upload a pre-made layout."}],"kws":[{"k":"DTF gang sheets Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r48"},{"sec":"gbp","group":"Services","name":"Logo & Graphic Design Support","nameLabel":"Service name","url":"https://rodinkprinting.com/about/","urlNote":"links to this page","typeLabel":"Google Business Profile service · Low priority","fields":[{"label":"Service description","text":"RodinK discusses logo and illustration projects; confirm standalone design scope and paid correction terms before promoting."}],"kws":[{"k":"graphic design for t shirts Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r49"},{"sec":"gbp","group":"Keywords","name":"Keywords for /screen-print/","noName":true,"url":"https://rodinkprinting.com/screen-print/","typeLabel":"Google Business Profile keywords","kws":[{"k":"screen printing Los Angeles","vol":null,"kd":null,"role":"Local commercial"},{"k":"custom t shirt printing Los Angeles","vol":null,"kd":null,"role":"Local commercial"},{"k":"bulk screen printing Los Angeles","vol":null,"kd":null,"role":"B2B local"},{"k":"screen printing San Fernando Valley","vol":null,"kd":null,"role":"Regional local"},{"k":"screen printed uniforms Los Angeles","vol":null,"kd":null,"role":"B2B local"},{"k":"custom t shirts San Fernando Valley","vol":null,"kd":null,"role":"Regional local"}],"id":"r50"},{"sec":"gbp","group":"Keywords","name":"Keywords for /contact/","noName":true,"url":"https://rodinkprinting.com/contact/","typeLabel":"Google Business Profile keywords","kws":[{"k":"screen printing Pacoima","vol":null,"kd":null,"role":"Hyperlocal commercial"},{"k":"printing shop Pacoima","vol":null,"kd":null,"role":"Branded/nearby"}],"id":"r51"},{"sec":"gbp","group":"Keywords","name":"Keywords for /getting-started/","noName":true,"url":"https://rodinkprinting.com/getting-started/","typeLabel":"Google Business Profile keywords","kws":[{"k":"contract screen printing Los Angeles","vol":null,"kd":null,"role":"B2B local"}],"id":"r52"},{"sec":"gbp","group":"Keywords","name":"Keywords for /portfolio/","noName":true,"url":"https://rodinkprinting.com/portfolio/","typeLabel":"Google Business Profile keywords","kws":[{"k":"streetwear screen printing Los Angeles","vol":null,"kd":null,"role":"B2B local"}],"id":"r53"},{"sec":"gbp","group":"Keywords","name":"Keywords for /services/","noName":true,"url":"https://rodinkprinting.com/services/","typeLabel":"Google Business Profile keywords","kws":[{"k":"puff printing Los Angeles","vol":null,"kd":null,"role":"Specialty commercial"},{"k":"garment relabeling Los Angeles","vol":null,"kd":null,"role":"B2B niche local"}],"id":"r54"},{"sec":"gbp","group":"Keywords","name":"Keywords for /stickers/","noName":true,"url":"https://rodinkprinting.com/stickers/","typeLabel":"Google Business Profile keywords","kws":[{"k":"custom stickers Los Angeles","vol":null,"kd":null,"role":"Local product"}],"id":"r55"},{"sec":"gbp","group":"Keywords","name":"Keywords for /product/diecutstickers/","noName":true,"url":"https://rodinkprinting.com/product/diecutstickers/","typeLabel":"Google Business Profile keywords","kws":[{"k":"die cut stickers Los Angeles","vol":null,"kd":null,"role":"Local product"}],"id":"r56"},{"sec":"gbp","group":"Keywords","name":"Keywords for /dtf-transfers/","noName":true,"url":"https://rodinkprinting.com/dtf-transfers/","typeLabel":"Google Business Profile keywords","kws":[{"k":"DTF gang sheets Los Angeles","vol":null,"kd":null,"role":"Local product pickup intent"}],"id":"r57"},{"sec":"blog","group":"Screen Print","name":"Screen Printing vs DTF Transfers for a Small Apparel Run: Which Should You Order?","nameLabel":"Article title","url":"https://rodinkprinting.com/screen-print/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Comparison / commercial","kws":[{"k":"screen printing vs DTF transfers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r58"},{"sec":"blog","group":"Screen Print","name":"How Many Shirts Do You Need for Screen Printing at RodinK?","nameLabel":"Article title","url":"https://rodinkprinting.com/screen-print/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Purchase decision","kws":[{"k":"screen printing minimum quantity","vol":null,"kd":null,"role":"Target keyword"}],"id":"r59"},{"sec":"blog","group":"Screen Print","name":"Why Screen Printing Costs Change With Colours, Placements and Quantity","nameLabel":"Article title","url":"https://rodinkprinting.com/screen-print/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Price education","kws":[{"k":"screen printing cost factors","vol":null,"kd":null,"role":"Target keyword"}],"id":"r60"},{"sec":"blog","group":"Screen Print","name":"A Los Angeles Brand's Screen Printing Artwork Checklist: Vector Files, Layers and Sizes","nameLabel":"Article title","url":"https://rodinkprinting.com/screen-print/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Pre-purchase troubleshooting","kws":[{"k":"screen printing artwork requirements","vol":null,"kd":null,"role":"Target keyword"}],"id":"r61"},{"sec":"blog","group":"Screen Print","name":"Jumbo Screen Printing: When an Oversized Design Needs a Different Print Run","nameLabel":"Article title","url":"https://rodinkprinting.com/services/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Specialty commercial","kws":[{"k":"jumbo screen printing","vol":null,"kd":null,"role":"Target keyword"}],"id":"r62"},{"sec":"blog","group":"Screen Print","name":"Puff Printing vs High-Density Screen Printing for Streetwear Graphics","nameLabel":"Article title","url":"https://rodinkprinting.com/services/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Comparison / technique","kws":[{"k":"puff printing vs high density","vol":null,"kd":null,"role":"Target keyword"}],"id":"r63"},{"sec":"blog","group":"Screen Print","name":"Soft-Hand Printing vs Standard Screen Printing: Choosing the Right Garment Feel","nameLabel":"Article title","url":"https://rodinkprinting.com/services/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Print-technique education","kws":[{"k":"soft hand screen printing","vol":null,"kd":null,"role":"Target keyword"}],"id":"r64"},{"sec":"blog","group":"Screen Print","name":"How Contract Screen Printing Works When You Supply the Blank T-Shirts","nameLabel":"Article title","url":"https://rodinkprinting.com/getting-started/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Commercial how-to","kws":[{"k":"contract screen printing customer supplied garments","vol":null,"kd":null,"role":"Target keyword"}],"id":"r65"},{"sec":"blog","group":"Screen Print","name":"How Screen Print Proof Approval Works Before the First Garment Run","nameLabel":"Article title","url":"https://rodinkprinting.com/getting-started/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Trust / pre-purchase","kws":[{"k":"screen printing proof approval","vol":null,"kd":null,"role":"Target keyword"}],"id":"r66"},{"sec":"blog","group":"Apparel & Finishing","name":"Custom Shirt Relabeling and Tagging: Turning Printed Blanks Into Brand Merchandise","nameLabel":"Article title","url":"https://rodinkprinting.com/services/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: B2B commercial support","kws":[{"k":"garment relabeling and tagging","vol":null,"kd":null,"role":"Target keyword"}],"id":"r67"},{"sec":"blog","group":"Apparel & Finishing","name":"Fold and Bag Service for Apparel Brands: What to Prepare Before Printing","nameLabel":"Article title","url":"https://rodinkprinting.com/services/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: B2B operational","kws":[{"k":"fold and bag printed shirts","vol":null,"kd":null,"role":"Target keyword"}],"id":"r68"},{"sec":"blog","group":"Apparel & Finishing","name":"Screen Printed Shirts for Gyms and Fight Clubs: Artwork and Order Planning","nameLabel":"Article title","url":"https://rodinkprinting.com/screen-print/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Local commercial support","kws":[{"k":"custom gym shirts screen printing","vol":null,"kd":null,"role":"Target keyword"}],"id":"r69"},{"sec":"blog","group":"Apparel & Finishing","name":"How to Order Screen Printed Staff Shirts for a Los Angeles Business","nameLabel":"Article title","url":"https://rodinkprinting.com/screen-print/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Local buyer guide","kws":[{"k":"screen printed staff shirts Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r70"},{"sec":"blog","group":"Stickers","name":"Die-Cut vs Circle Stickers: Which Is Better for Your Logo?","nameLabel":"Article title","url":"https://rodinkprinting.com/product/diecutstickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Comparison / product","kws":[{"k":"die cut vs circle stickers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r71"},{"sec":"blog","group":"Stickers","name":"Clear Stickers With White Ink: When Transparent Vinyl Needs an Underbase","nameLabel":"Article title","url":"https://rodinkprinting.com/product/clearstickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Specific commercial education","kws":[{"k":"clear stickers white ink","vol":null,"kd":null,"role":"Target keyword"}],"id":"r72"},{"sec":"blog","group":"Stickers","name":"Holographic vs Glitter Stickers: What Changes in the Finish?","nameLabel":"Article title","url":"https://rodinkprinting.com/product/holographicstickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Comparison / product","kws":[{"k":"holographic vs glitter stickers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r73"},{"sec":"blog","group":"Stickers","name":"Heavy Duty vs Bumper Stickers: Which Is Better for Outdoor Use?","nameLabel":"Article title","url":"https://rodinkprinting.com/product/heavydutystickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Comparison / product","kws":[{"k":"heavy duty vs bumper stickers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r74"},{"sec":"blog","group":"Stickers","name":"Static Cling vs Adhesive Vinyl Stickers for Temporary Windows","nameLabel":"Article title","url":"https://rodinkprinting.com/product/staticclings/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Comparison / product","kws":[{"k":"static cling vs adhesive stickers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r75"},{"sec":"blog","group":"Stickers","name":"How to Size QR Code Stickers So Customers Can Scan Them","nameLabel":"Article title","url":"https://rodinkprinting.com/product/qrcodestickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Commercial / how-to","kws":[{"k":"QR code sticker size","vol":null,"kd":null,"role":"Target keyword"}],"id":"r76"},{"sec":"blog","group":"Stickers","name":"Sticker Artwork Proofs and Cutlines: What to Approve Before Printing","nameLabel":"Article title","url":"https://rodinkprinting.com/faq-stickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Pre-purchase support","kws":[{"k":"sticker proof cutline guide","vol":null,"kd":null,"role":"Target keyword"}],"id":"r77"},{"sec":"blog","group":"Stickers","name":"Does Sticker Shape Affect Price? How RodinK's Area-Based Pricing Works","nameLabel":"Article title","url":"https://rodinkprinting.com/stickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Price education","kws":[{"k":"custom sticker price by size","vol":null,"kd":null,"role":"Target keyword"}],"id":"r78"},{"sec":"blog","group":"Stickers","name":"Matte vs Gloss Vinyl Sticker Lamination: What Changes?","nameLabel":"Article title","url":"https://rodinkprinting.com/product/diecutstickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Product comparison","kws":[{"k":"matte vs gloss vinyl stickers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r79"},{"sec":"blog","group":"Stickers","name":"How to Choose Between Square, Rectangle and Rounded-Corner Stickers","nameLabel":"Article title","url":"https://rodinkprinting.com/product/squarestickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Product comparison","kws":[{"k":"square vs rectangular stickers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r80"},{"sec":"blog","group":"Stickers","name":"How Bulk Custom Sticker Orders Work Above the Online Quantity Range","nameLabel":"Article title","url":"https://rodinkprinting.com/faq-stickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: B2B purchase help","kws":[{"k":"bulk custom sticker order","vol":null,"kd":null,"role":"Target keyword"}],"id":"r81"},{"sec":"blog","group":"DTF","name":"How to Build a 16-Inch DTF Gang Sheet Without Wasting Space","nameLabel":"Article title","url":"https://rodinkprinting.com/product/gangsheet/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Product how-to","kws":[{"k":"16 inch DTF gang sheet layout","vol":null,"kd":null,"role":"Target keyword"}],"id":"r82"},{"sec":"blog","group":"DTF","name":"DTF Gang Sheet Builder vs Uploading a Pre-Made Gang Sheet","nameLabel":"Article title","url":"https://rodinkprinting.com/product/gangsheet/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Product decision","kws":[{"k":"DTF gang sheet builder vs upload","vol":null,"kd":null,"role":"Target keyword"}],"id":"r83"},{"sec":"blog","group":"DTF","name":"How Much DTF Film Do You Need for 24 T-Shirt Designs?","nameLabel":"Article title","url":"https://rodinkprinting.com/product/gangsheet/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Sizing / pre-purchase","kws":[{"k":"how much DTF gang sheet do I need","vol":null,"kd":null,"role":"Target keyword"}],"id":"r84"},{"sec":"blog","group":"DTF","name":"DTF Heat Press Settings for Cotton vs Polyester: RodinK's Application Guide","nameLabel":"Article title","url":"https://rodinkprinting.com/faq-dtf/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Technical how-to","kws":[{"k":"DTF heat press temperature cotton polyester","vol":null,"kd":null,"role":"Target keyword"}],"id":"r85"},{"sec":"blog","group":"DTF","name":"Why RodinK Sells DTF Gang Sheets Rather Than Single Transfers","nameLabel":"Article title","url":"https://rodinkprinting.com/dtf-transfers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Product positioning / FAQ","kws":[{"k":"DTF gang sheets vs single transfers","vol":null,"kd":null,"role":"Target keyword"}],"id":"r86"},{"sec":"blog","group":"DTF","name":"DTF vs Screen Printing for Photographic and Full-Colour Artwork","nameLabel":"Article title","url":"https://rodinkprinting.com/dtf-transfers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Commercial comparison","kws":[{"k":"DTF vs screen printing full color","vol":null,"kd":null,"role":"Target keyword"}],"id":"r87"},{"sec":"blog","group":"DTF","name":"Why Your DTF Transfer Artwork Needs High-Resolution Files","nameLabel":"Article title","url":"https://rodinkprinting.com/faq-dtf/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Artwork support","kws":[{"k":"DTF transfer artwork resolution","vol":null,"kd":null,"role":"Target keyword"}],"id":"r88"},{"sec":"blog","group":"DTF","name":"How to Check DTF Gang Sheet Proofs Before Sending to Print","nameLabel":"Article title","url":"https://rodinkprinting.com/product/pregangsheet/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Purchase support","kws":[{"k":"DTF gang sheet proof approval","vol":null,"kd":null,"role":"Target keyword"}],"id":"r89"},{"sec":"blog","group":"Portfolio / Local","name":"Behind a Gym T-Shirt Run: Screen Print Decisions from RodinK's Portfolio","nameLabel":"Article title","url":"https://rodinkprinting.com/portfolio/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Experience / local proof","kws":[{"k":"gym t shirt screen printing example","vol":null,"kd":null,"role":"Target keyword"}],"id":"r90"},{"sec":"blog","group":"Portfolio / Local","name":"An Oversized Screen Printed Tee: Artwork Placement and Minimums","nameLabel":"Article title","url":"https://rodinkprinting.com/screen-print/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Case-study style / commercial","kws":[{"k":"oversized screen printed tee","vol":null,"kd":null,"role":"Target keyword"}],"id":"r91"},{"sec":"blog","group":"Portfolio / Local","name":"How a Custom Die-Cut Sticker Moves from Design to Approved Cutline","nameLabel":"Article title","url":"https://rodinkprinting.com/product/diecutstickers/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Case-study / national","kws":[{"k":"custom die cut sticker process","vol":null,"kd":null,"role":"Target keyword"}],"id":"r92"},{"sec":"blog","group":"Portfolio / Local","name":"Screen Printed Event Shirts: Choosing Quantities and Deadlines in Los Angeles","nameLabel":"Article title","url":"https://rodinkprinting.com/screen-print/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Local purchase support","kws":[{"k":"event shirt screen printing Los Angeles","vol":null,"kd":null,"role":"Target keyword"}],"id":"r93"},{"sec":"blog","group":"Ordering / Trust","name":"Shipping vs Pickup for a RodinK Print Order: What Changes?","nameLabel":"Article title","url":"https://rodinkprinting.com/contact/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Transaction FAQ","kws":[{"k":"RodinK printing pickup and shipping","vol":null,"kd":null,"role":"Target keyword"}],"id":"r94"},{"sec":"blog","group":"Ordering / Trust","name":"What Happens After You Submit a Custom Printing Quote?","nameLabel":"Article title","url":"https://rodinkprinting.com/get-a-quote/","urlNote":"page it supports","typeLabel":"Blog article idea","info":"Search intent: Conversion education","kws":[{"k":"custom printing quote process","vol":null,"kd":null,"role":"Target keyword"}],"id":"r95"}],"own":[]}</script>
+<script>
+(function(){
+  "use strict";
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var C = D.cfg;
+  var saverP;
+  try {
+    saverP = (window.claude && typeof window.claude.use === 'function') ? Promise.resolve(window.claude.use('downloads')).catch(function(){ return null; }) : Promise.resolve(null);
+  } catch (e) { saverP = Promise.resolve(null); }
+  var KEY = C.key;
+  var S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { S = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var fmt = function(n){ return n == null ? '—' : Number(n).toLocaleString('en-US'); };
+  var shortUrl = function(u){ return u.replace(/^https?:\/\/(www\.)?/, ''); };
+  var kdClass = function(k){ return k == null ? '' : (k < 30 ? 'e' : (k < 50 ? 'm' : 'h')); };
+  var STL = {pending:'Not reviewed', done:'Approved', changes:'Has changes'};
+
+  // Header
+  document.getElementById('hTitle').textContent = C.brand + ' — Keywords for Confirmation';
+  document.getElementById('hSub').textContent = C.sub;
+  document.getElementById('hMeta').innerHTML = '<span>Website <b>' + esc(C.site) + '</b></span><span>Market <b>' + esc(C.market) + '</b></span><span>Prepared <b>' + esc(C.date) + '</b></span>';
+  document.getElementById('howTabs').innerHTML = D.tabs.map(function(t, i){ return (i && i === D.tabs.length - 1 ? 'and ' : '') + '<b>' + esc(t.label) + '</b>'; }).join(', ');
+  if (C.metricNote) document.getElementById('metricNote').innerHTML = '<b>Note:</b> ' + esc(C.metricNote);
+  document.getElementById('foot').textContent = 'Keyword research and recommendations prepared by WebRahul for ' + C.brand + '. Your choices are saved automatically in this browser; use “Download my responses” to send them to us.';
+
+  var byId = {};
+  D.pages.forEach(function(p){ byId[p.id] = p; });
+  var tabByKey = {};
+  D.tabs.forEach(function(t){ tabByKey[t.k] = t; });
+
+  function itemIds(p){
+    var ids = p.noName ? [] : ['n:' + p.id];
+    (p.fields || []).forEach(function(_, i){ ids.push('f:' + p.id + ':' + i); });
+    p.kws.forEach(function(_, i){ ids.push('k:' + p.id + ':' + i); });
+    return ids;
+  }
+  function pageStatus(p){
+    var ids = itemIds(p), decided = 0, chg = false;
+    ids.forEach(function(id){ var s = S[id] && S[id].s; if (s) { decided++; if (s !== 'ok') chg = true; } });
+    if (chg) return 'changes';
+    return decided === ids.length ? 'done' : 'pending';
+  }
+  function ownStatus(i){ var s = S['o:' + i] && S['o:' + i].s; return !s ? 'pending' : (s === 'ok' ? 'done' : 'changes'); }
+
+  function decision(id, withRemove, changeLabel, removeLabel){
+    var cur = S[id] && S[id].s;
+    var b = function(v, label){ return '<button type="button" data-v="' + v + '" aria-pressed="' + (cur === v) + '">' + label + '</button>'; };
+    return '<div class="dec" data-id="' + esc(id) + '">' + b('ok', '✓ Approve') + b('change', '✎ ' + (changeLabel || 'Change')) + (withRemove ? b('remove', '✕ ' + (removeLabel || 'Remove')) : '') + '</div>';
+  }
+  function suggRow(id, placeholder){
+    var st = S[id] || {};
+    return '<div class="sugg-wrap' + (st.s === 'change' ? '' : ' hidden') + '" data-for="' + esc(id) + '"><input class="sugg" data-id="' + esc(id) + '" placeholder="' + esc(placeholder) + '" value="' + esc(st.n || '') + '"></div>';
+  }
+
+  function cardHTML(p){
+    var nameId = 'n:' + p.id;
+    var tags = (p.cats || []).map(function(c, i){ return '<span class="tag' + (i === 0 ? ' main' : '') + '">' + esc(c) + '</span>'; }).join('');
+    if (p.count != null) tags += '<span class="tag">' + p.count + ' products</span>';
+    var st = pageStatus(p);
+    var nameRow = p.noName ? '' : '<div class="row" data-row="' + esc(nameId) + '">' +
+      '<span class="role">' + esc(p.nameLabel || (p.h1 ? 'Heading (H1)' : 'Page name')) + '</span>' +
+      '<span class="kw name">' + esc(p.h1 || p.name) + '</span><span></span><span></span>' +
+      decision(nameId, !!p.removable, p.renameLabel || 'Rename', p.removeLabel) + suggRow(nameId, 'Correct name / wording…') + '</div>';
+    var fieldRows = (p.fields || []).map(function(f, i){
+      var id = 'f:' + p.id + ':' + i;
+      return '<div class="row" data-row="' + esc(id) + '"><span class="role">' + esc(f.label) + '</span>' +
+        '<span class="kw name">' + esc(f.text) + '</span><span></span><span></span>' +
+        decision(id, false, 'Edit') + suggRow(id, 'Your preferred wording…') + '</div>';
+    }).join('');
+    var kwRows = p.kws.map(function(k, i){
+      var id = 'k:' + p.id + ':' + i;
+      var removed = S[id] && S[id].s === 'remove';
+      var role = k.role || (i === 0 ? 'Primary' : 'Supporting');
+      return '<div class="row' + (removed ? ' removed' : '') + '" data-row="' + esc(id) + '">' +
+        '<span class="role' + (i === 0 && !k.role ? ' primary' : '') + '">' + esc(role) + '</span>' +
+        '<span class="kw">' + esc(k.k) + '</span>' +
+        '<span class="num vol">' + fmt(k.vol) + '</span>' +
+        '<span class="num">' + (k.kd == null ? '—' : '<span class="kd ' + kdClass(k.kd) + '">' + k.kd + '</span>') + '</span>' +
+        decision(id, true) + suggRow(id, 'Keyword you would prefer…') + '</div>';
+    }).join('');
+    var note = (S['note:' + p.id] || {}).n || '';
+    var link = (p.url && !p.noLink) ? '<a class="url" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(shortUrl(p.url)) + (p.urlNote ? ' (' + esc(p.urlNote) + ')' : ' ↗') + '</a>' : '';
+    return '<article class="card" data-pid="' + esc(p.id) + '">' +
+      '<div class="card-h"><div>' + (p.typeLabel ? '<span class="type">' + esc(p.typeLabel) + '</span><br>' : '') +
+        '<h3>' + esc(p.name) + '</h3>' + link + (p.info ? '<div class="ev">' + esc(p.info) + '</div>' : '') + '</div>' +
+        '<div class="badges">' + tags + '<span class="status ' + st + '" data-status>' + STL[st] + '</span></div></div>' +
+      '<div class="rows"><div class="row head"><span>Item</span><span>Proposed</span><span class="num">Volume</span><span class="num">KD</span><span></span></div>' + nameRow + fieldRows + kwRows + '</div>' +
+      '<div class="card-f"><button type="button" class="mini" data-approve-page="' + esc(p.id) + '">✓ Approve all on this card</button>' +
+        '<textarea class="note" rows="1" data-note="' + esc(p.id) + '" placeholder="Notes (optional)">' + esc(note) + '</textarea></div>' +
+      '</article>';
+  }
+
+  function ownHTML(o, i){
+    var id = 'o:' + i;
+    var urls = o.urls.map(function(u){
+      var pref = u === o.owner;
+      return '<li class="' + (pref ? 'pref' : '') + '"><a class="url" href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(shortUrl(u)) + '</a>' + (pref ? '<span class="pill-pref">Preferred</span>' : '') + '</li>';
+    }).join('');
+    var s = ownStatus(i);
+    return '<article class="card" data-own="' + i + '"><div class="rows"><div class="row">' +
+      '<div><div class="kw">' + esc(o.cluster) + '</div><div class="ev">' + esc(o.evidence) + '</div><span class="status ' + s + '" data-status style="display:inline-block;margin-top:6px">' + STL[s] + '</span></div>' +
+      '<ul>' + urls + '</ul>' + decision(id, false, 'Keep another') +
+      suggRow(id, 'Which URL should we keep, or any other instruction…') + '</div></div></article>';
+  }
+
+  // Build sections
+  var mainEl = document.getElementById('main'), emptyEl = document.getElementById('empty');
+  var secEls = {};
+  D.tabs.forEach(function(t){
+    var sec = document.createElement('section');
+    sec.dataset.sec = t.k; sec.id = 'sec-' + t.k;
+    sec.innerHTML = '<p class="section-intro">' + esc(t.intro) + '</p>';
+    var list = document.createElement('div');
+    list.className = 'cards' + (t.kind === 'own' ? ' own' : '');
+    if (t.kind === 'own') {
+      D.own.forEach(function(o, i){ list.insertAdjacentHTML('beforeend', ownHTML(o, i)); });
+    } else if (t.grouped) {
+      list.className = '';
+      (D.groupOrder[t.k] || []).forEach(function(g){
+        var items = D.pages.filter(function(p){ return p.sec === t.k && p.group === g; });
+        if (!items.length) return;
+        var det = document.createElement('details');
+        det.className = 'grp'; det.dataset.group = g;
+        if (t.openGroups) det.open = true;
+        det.innerHTML = '<summary><span class="grp-name">' + esc(g) + '</span><span class="grp-meta" data-grp-meta></span>' +
+          '<span class="grp-actions"><button type="button" class="mini" data-approve-group="' + esc(g) + '" data-sec="' + esc(t.k) + '">✓ Approve all in ' + esc(g) + '</button></span></summary>' +
+          '<div class="grp-body">' + items.map(cardHTML).join('') + '</div>';
+        list.appendChild(det);
+      });
+    } else {
+      D.pages.forEach(function(p){ if (p.sec === t.k) list.insertAdjacentHTML('beforeend', cardHTML(p)); });
+    }
+    sec.appendChild(list);
+    mainEl.insertBefore(sec, emptyEl);
+    secEls[t.k] = sec;
+  });
+
+  // Tabs
+  var counts = {};
+  D.tabs.forEach(function(t){ counts[t.k] = t.kind === 'own' ? D.own.length : D.pages.filter(function(p){ return p.sec === t.k; }).length; });
+  var tabsEl = document.getElementById('tabs');
+  var current = D.tabs[0].k;
+  try { var t0 = localStorage.getItem(KEY + ':tab'); if (t0 && counts[t0] != null) current = t0; } catch(e) {}
+  D.tabs.forEach(function(t){
+    var b = document.createElement('button');
+    b.className = 'tab'; b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.tab = t.k;
+    b.innerHTML = esc(t.label) + '<span class="c">' + counts[t.k] + '</span>';
+    b.addEventListener('click', function(){ current = t.k; try { localStorage.setItem(KEY + ':tab', t.k); } catch(e) {} applyView(); });
+    tabsEl.appendChild(b);
+  });
+
+  var qEl = document.getElementById('q'), fEl = document.getElementById('statusFilter');
+  function matches(p, q){
+    if (!q) return true;
+    var hay = (p.name + ' ' + (p.url || '') + ' ' + (p.h1 || '') + ' ' + (p.cats || []).join(' ') + ' ' + (p.fields || []).map(function(f){ return f.text; }).join(' ') + ' ' + p.kws.map(function(k){ return k.k; }).join(' ')).toLowerCase();
+    return q.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
+  }
+  function applyView(){
+    var q = qEl.value.trim().toLowerCase(), f = fEl.value, shown = 0;
+    Array.prototype.forEach.call(tabsEl.children, function(b){ b.setAttribute('aria-selected', b.dataset.tab === current); });
+    Object.keys(secEls).forEach(function(k){ secEls[k].classList.toggle('hidden', k !== current); });
+    var sec = secEls[current], t = tabByKey[current];
+    if (t.kind === 'own') {
+      Array.prototype.forEach.call(sec.querySelectorAll('[data-own]'), function(c){
+        var i = +c.dataset.own, o = D.own[i];
+        var ok = (!q || (o.cluster + ' ' + o.urls.join(' ') + ' ' + o.evidence).toLowerCase().indexOf(q) !== -1) && (f === 'all' || ownStatus(i) === f);
+        c.classList.toggle('hidden', !ok); if (ok) shown++;
+      });
+    } else {
+      Array.prototype.forEach.call(sec.querySelectorAll('.card'), function(c){
+        var p = byId[c.dataset.pid];
+        var ok = matches(p, q) && (f === 'all' || pageStatus(p) === f);
+        c.classList.toggle('hidden', !ok); if (ok) shown++;
+      });
+      Array.prototype.forEach.call(sec.querySelectorAll('.grp'), function(g){
+        var vis = g.querySelectorAll('.card:not(.hidden)').length;
+        g.classList.toggle('hidden', vis === 0);
+        if (q && vis) g.open = true;
+      });
+    }
+    emptyEl.classList.toggle('hidden', shown > 0);
+    document.getElementById('resultNote').textContent = (q || f !== 'all') ? ('Showing ' + shown + ' of ' + counts[current]) : '';
+    updateGroups();
+  }
+  var tmr; qEl.addEventListener('input', function(){ clearTimeout(tmr); tmr = setTimeout(applyView, 120); });
+  fEl.addEventListener('change', applyView);
+
+  function updateGroups(){
+    Array.prototype.forEach.call(document.querySelectorAll('.grp'), function(g){
+      var k = g.closest('section').dataset.sec;
+      var items = D.pages.filter(function(p){ return p.sec === k && p.group === g.dataset.group; });
+      var done = items.filter(function(p){ return pageStatus(p) !== 'pending'; }).length;
+      g.querySelector('[data-grp-meta]').textContent = items.length + ' items · ' + done + ' reviewed';
+    });
+  }
+  function updateProgress(){
+    var total = 0, decided = 0, chg = 0, kwTotal = 0;
+    D.pages.forEach(function(p){
+      kwTotal += p.kws.length;
+      itemIds(p).forEach(function(id){ total++; var s = S[id] && S[id].s; if (s) { decided++; if (s !== 'ok') chg++; } });
+    });
+    D.own.forEach(function(_, i){ total++; var s = S['o:' + i] && S['o:' + i].s; if (s) { decided++; if (s !== 'ok') chg++; } });
+    var pct = total ? Math.round(decided / total * 100) : 0;
+    document.getElementById('stPages').textContent = fmt(D.pages.length + D.own.length);
+    document.getElementById('stKw').textContent = fmt(kwTotal);
+    document.getElementById('stChg').textContent = fmt(chg);
+    document.getElementById('stPct').textContent = pct + '%';
+    document.getElementById('stBar').style.width = pct + '%';
+  }
+  function refreshCard(pid){
+    var p = byId[pid]; if (!p) return;
+    var c = document.querySelector('.card[data-pid="' + CSS.escape(pid) + '"]'); if (!c) return;
+    var st = pageStatus(p), el = c.querySelector('[data-status]');
+    el.className = 'status ' + st; el.textContent = STL[st];
+  }
+  function refreshOwn(i){
+    var c = document.querySelector('[data-own="' + i + '"]'); if (!c) return;
+    var st = ownStatus(i), el = c.querySelector('[data-status]');
+    el.className = 'status ' + st; el.textContent = STL[st];
+  }
+  function paintItem(id){
+    var st = S[id] || {};
+    var dec = document.querySelector('.dec[data-id="' + CSS.escape(id) + '"]');
+    if (dec) Array.prototype.forEach.call(dec.children, function(b){ b.setAttribute('aria-pressed', st.s === b.dataset.v); });
+    var w = document.querySelector('.sugg-wrap[data-for="' + CSS.escape(id) + '"]');
+    if (w) w.classList.toggle('hidden', st.s !== 'change');
+    var row = document.querySelector('[data-row="' + CSS.escape(id) + '"]');
+    if (row) row.classList.toggle('removed', st.s === 'remove');
+  }
+  function setDecision(id, v, keepIfSet){
+    if (keepIfSet && S[id] && S[id].s) return;
+    S[id] = S[id] || {};
+    S[id].s = v;
+    paintItem(id);
+  }
+  function pidOf(id){ var m = id.match(/^[nkf]:(.+?)(?::\d+)?$/); return m ? m[1] : null; }
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.dec button');
+    if (b) {
+      var id = b.parentNode.dataset.id;
+      S[id] = S[id] || {};
+      S[id].s = (S[id].s === b.dataset.v) ? null : b.dataset.v;
+      paintItem(id);
+      if (S[id].s === 'change') { var inp = document.querySelector('.sugg[data-id="' + CSS.escape(id) + '"]'); if (inp) inp.focus(); }
+      if (id.indexOf('o:') === 0) refreshOwn(+id.slice(2)); else refreshCard(pidOf(id));
+      save(); updateProgress(); updateGroups(); return;
+    }
+    var ap = e.target.closest('[data-approve-page]');
+    if (ap) {
+      var p = byId[ap.dataset.approvePage];
+      itemIds(p).forEach(function(id){ setDecision(id, 'ok', true); });
+      refreshCard(p.id); save(); updateProgress(); updateGroups(); return;
+    }
+    var ag = e.target.closest('[data-approve-group]');
+    if (ag) {
+      e.preventDefault(); e.stopPropagation();
+      var g = ag.dataset.approveGroup, k = ag.dataset.sec;
+      D.pages.forEach(function(p){ if (p.sec === k && p.group === g) { itemIds(p).forEach(function(id){ setDecision(id, 'ok', true); }); refreshCard(p.id); } });
+      save(); updateProgress(); updateGroups(); return;
+    }
+  });
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if (t.classList.contains('sugg')) { var id = t.dataset.id; S[id] = S[id] || {}; S[id].n = t.value; save(); }
+    else if (t.dataset.note) { S['note:' + t.dataset.note] = {n: t.value}; save(); }
+  });
+
+  var rn = document.getElementById('revName'), rd = document.getElementById('revDate');
+  rn.value = (S._rev || {}).name || ''; rd.value = (S._rev || {}).date || '';
+  function saveRev(){ S._rev = {name: rn.value, date: rd.value}; save(); }
+  rn.addEventListener('input', saveRev); rd.addEventListener('input', saveRev);
+
+  var DEC = {ok:'Approved', change:'Change requested', remove:'Remove'};
+  function csvCell(v){ v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+  function line(a){ return a.map(csvCell).join(','); }
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var out = [];
+    out.push(line([C.brand + ' keyword confirmation']));
+    out.push(line(['Reviewed by', rn.value, 'Review date', rd.value]));
+    out.push('');
+    out.push(line(['Section','Group','Page / Item','URL','Item','Proposed','Volume','KD','Client decision','Client suggestion','Notes']));
+    D.pages.forEach(function(p){
+      var sec = tabByKey[p.sec].label, grp = p.group || '';
+      var note = (S['note:' + p.id] || {}).n || '';
+      var n = S['n:' + p.id] || {};
+      if (!p.noName) out.push(line([sec, grp, p.name, p.url || '', p.nameLabel || (p.h1 ? 'Heading (H1)' : 'Page name'), p.h1 || p.name, '', '', (n.s === 'remove' && p.removeLabel) ? p.removeLabel : (DEC[n.s] || 'Not reviewed'), n.s === 'change' ? (n.n || '') : '', note]));
+      (p.fields || []).forEach(function(f, i){
+        var s = S['f:' + p.id + ':' + i] || {};
+        out.push(line([sec, grp, p.name, p.url || '', f.label, f.text, '', '', DEC[s.s] || 'Not reviewed', s.s === 'change' ? (s.n || '') : '', '']));
+      });
+      p.kws.forEach(function(k, i){
+        var s = S['k:' + p.id + ':' + i] || {};
+        out.push(line([sec, grp, p.name, p.url || '', k.role || (i === 0 ? 'Primary keyword' : 'Supporting keyword'), k.k, k.vol, k.kd, DEC[s.s] || 'Not reviewed', s.s === 'change' ? (s.n || '') : '', '']));
+      });
+    });
+    D.own.forEach(function(o, i){
+      var s = S['o:' + i] || {};
+      out.push(line(['Duplicate pages', '', o.cluster, o.urls.join(' '), 'Preferred URL', o.owner, '', '', s.s === 'change' ? 'Keep another URL' : (DEC[s.s] || 'Not reviewed'), s.s === 'change' ? (s.n || '') : '', o.evidence]));
+    });
+    var blob = new Blob(['﻿' + out.join('\r\n')], {type:'text/csv;charset=utf-8'});
+    var fname = C.file + (rn.value ? '-' + rn.value.trim().replace(/[^\w-]+/g, '-') : '') + '.csv';
+    saverP.then(function(saver){
+      if (saver) {
+        return saver.save({filename: fname, data: blob}).catch(function(err){
+          var code = err && err.code;
+          if (code === 'declined') return;
+          if (code === 'rate_limited') { msg('A download prompt is already open. Please try again in a moment.'); return; }
+          msg('The download could not be started here. Please open this page in a desktop browser and try again.');
+        });
+      }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+  });
+  function msg(m){ document.getElementById('resultNote').textContent = m; }
+  var resetBtn = document.getElementById('resetBtn'), resetTimer = null;
+  resetBtn.addEventListener('click', function(){
+    if (!resetTimer) {
+      resetBtn.textContent = 'Click again to clear all';
+      resetTimer = setTimeout(function(){ resetBtn.textContent = 'Reset'; resetTimer = null; }, 4000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    S = {}; save(); location.reload();
+  });
+
+  applyView(); updateProgress();
+})();
+</script>
+</body>
+</html>
